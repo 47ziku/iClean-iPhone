@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<title>iClean - Organizador inteligente</title>
+<style>
+:root {
+  --bg:#090d16;
+  --panel:#141c2b;
+  --panel2:#1b2638;
+  --text:#f4f7fc;
+  --muted:#91a0b6;
+  --green:#42dda0;
+  --blue:#65aaff;
+  --orange:#ffbd68;
+  --red:#ff777d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:100px;
+}
+header{
+  padding:25px 20px 15px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.brand{font-size:27px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--green)}
+.subtitle{color:var(--muted);font-size:12px;margin-top:4px}
+.privacy{font-size:11px;color:var(--green);background:#17352f;padding:8px 10px;border-radius:20px}
+main{padding:10px 16px}
+h2{font-size:21px;margin:12px 0 16px}
+h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);font-size:13px;line-height:1.55}
+.panel{
+  background:var(--panel);border:1px solid #253249;
+  border-radius:19px;padding:17px;margin-bottom:13px;
+}
+.hero{
+  background:linear-gradient(135deg,#173b39,#14263a 70%,#1b2540);
+  border:1px solid #31534f;border-radius:22px;padding:20px;margin-bottom:17px;
+}
+.hero small{color:#b4d7cf}
+.hero strong{display:block;font-size:30px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:var(--panel2);padding:15px;border-radius:16px}
+.stat .number{font-size:23px;font-weight:750;margin:8px 0}
+.stat small{color:var(--muted)}
+.icon{font-size:22px}
+button,.action{
+  border:0;border-radius:12px;padding:12px 15px;
+  background:var(--green);color:#082019;font-weight:750;
+  font-size:13px;cursor:pointer;
+}
+button.secondary{background:#26364c;color:var(--text)}
+button.danger{background:#48252d;color:#ffb6ba}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#101725f5;border-top:1px solid #273449;
+  display:flex;justify-content:space-around;
+  padding:10px 2px calc(10px + env(safe-area-inset-bottom));
+  z-index:5;backdrop-filter:blur(15px);
+}
+nav button{
+  background:transparent;color:var(--muted);
+  padding:7px 3px;font-size:10px;flex:1;
+}
+nav button.active{color:var(--green)}
+nav span{display:block;font-size:20px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+.meter{height:9px;background:#293448;border-radius:10px;overflow:hidden;margin:12px 0}
+.meter div{height:100%;background:var(--green);width:0}
+.item{
+  padding:13px 0;border-bottom:1px solid #273449;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.item:last-child{border:0}
+.item small{color:var(--muted);display:block;margin-top:4px}
+input,select{
+  width:100%;background:#0d1522;border:1px solid #33425a;
+  border-radius:11px;padding:12px;color:white;font-size:14px;
+  margin:6px 0 12px;
+}
+input[type=file]{font-size:12px}
+label{font-size:12px;color:var(--muted)}
+.notice{
+  border-left:3px solid var(--orange);padding:10px 12px;
+  background:#29251f;border-radius:5px;font-size:12px;
+  color:#e7d2ae;line-height:1.5;margin:12px 0;
+}
+.good{color:var(--green)}
+.warn{color:var(--orange)}
+.bad{color:var(--red)}
+.result{font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">i<span>Clean</span></div>
+    <div class="subtitle">Tu iPhone, más organizado.</div>
+  </div>
+  <div class="privacy">● PRIVADO</div>
+</header>
+
+<main>
+
+<section class="page active" id="home">
+  <h2>Panel de control</h2>
+  <div class="hero">
+    <small>BIENVENIDO A ICLEAN</small>
+    <strong>Tu espacio, bajo control.</strong>
+    <p>Analiza, organiza y descubre qué puedes mejorar en tu iPhone.</p>
+    <div class="actions">
+      <button onclick="showPage('clean')">Analizar archivos</button>
+      <button class="secondary" onclick="showPage('apps')">Mis aplicaciones</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="stat"><div class="icon">📁</div><small>Archivos analizados</small><div class="number" id="fileCount">0</div></div>
+    <div class="stat"><div class="icon">🔎</div><small>Duplicados encontrados</small><div class="number" id="duplicateCount">0</div></div>
+    <div class="stat"><div class="icon">📱</div><small>Apps registradas</small><div class="number" id="appCount">0</div></div>
+    <div class="stat"><div class="icon">💾</div><small>Espacio revisado</small><div class="number" id="spaceCount">0 MB</div></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>🛡️ Tu privacidad</h3>
+    <p>Los archivos que selecciones se analizan en este dispositivo. No se envían a ningún servidor.</p>
+    <p class="good">✓ Sin cuentas · Sin anuncios · Sin suscripciones</p>
+  </div>
+  <div class="panel">
+    <h3>Estado del diagnóstico</h3>
+    <p id="diagnosticStatus">Todavía no has realizado ningún análisis.</p>
+    <button class="secondary" onclick="showPage('reports')">Ver recomendaciones</button>
+  </div>
+</section>
+
+<section class="page" id="clean">
+  <h2>🧹 Limpieza inteligente</h2>
+  <div class="panel">
+    <h3>Buscar fotografías y archivos duplicados</h3>
+    <p>Selecciona fotografías o archivos desde tu iPhone. Compararemos su contenido para detectar duplicados exactos.</p>
+    <label for="fileInput">Seleccionar archivos</label>
+    <input id="fileInput" type="file" multiple accept="image/*,video/*,.pdf,.zip,.txt">
+    <button id="analyzeButton" onclick="analyzeFiles()">Analizar archivos</button>
+    <div class="meter"><div id="progress"></div></div>
+    <div id="fileResults" class="result">Esperando archivos seleccionados.</div>
+  </div>
+  <div class="panel">
+    <h3>⚠️ Antes de eliminar</h3>
+    <p>Esta primera versión solamente identifica duplicados. No borra originales ni modifica tu biblioteca de Fotos.</p>
+    <p>Podrás revisar los resultados y decidir qué hacer desde las aplicaciones nativas de Apple.</p>
+  </div>
+</section>
+
+<section class="page" id="apps">
+  <h2>📱 Aplicaciones</h2>
+  <div class="panel">
+    <h3>Registro de aplicaciones</h3>
+    <p>Registra las aplicaciones y los tiempos de uso que muestra Ajustes → Tiempo de uso.</p>
+    <label>Nombre de la aplicación</label>
+    <input id="appName" placeholder="Ej. Instagram">
+    <label>Horas de uso semanal</label>
+    <input id="appHours" type="number" min="0" max="168" step="0.5" placeholder="Ej. 8">
+    <label>Espacio ocupado (MB, opcional)</label>
+    <input id="appSize" type="number" min="0" placeholder="Ej. 1200">
+    <button onclick="addApp()">Añadir aplicación</button>
+  </div>
+  <div class="panel">
+    <h3>Mis aplicaciones registradas</h3>
+    <div id="appList" class="result">Todavía no has añadido aplicaciones.</div>
+  </div>
+  <div class="notice">iOS no permite a una web consultar automáticamente todas las aplicaciones instaladas ni su tiempo de uso. Introduce los datos que aparecen en los ajustes.</div>
+  <div class="panel">
+    <h3>Acceso a Tiempo de uso</h3>
+    <p>Consulta qué aplicaciones utilizas y durante cuánto tiempo.</p>
+    <button class="secondary" onclick="showPage('reports')">Cómo consultar mis estadísticas</button>
+  </div>
+</section>
+
+<section class="page" id="battery">
+  <h2>🔋 Batería y actividad</h2>
+  <div class="panel">
+    <h3>Diagnóstico de batería</h3>
+    <p>Podemos registrar los datos que muestra el apartado Batería de iOS.</p>
+    <label>Aplicación</label>
+    <input id="batteryApp" placeholder="Nombre de la aplicación">
+    <label>Consumo de batería (%) mostrado por iOS</label>
+    <input id="batteryPercent" type="number" min="0" max="100" placeholder="Ej. 25">
+    <label>Actividad en segundo plano (minutos)</label>
+    <input id="backgroundTime" type="number" min="0" placeholder="Ej. 60">
+    <button onclick="addBattery()">Guardar registro</button>
+  </div>
+  <div class="panel">
+    <h3>Registros de consumo</h3>
+    <div id="batteryList" class="result">Todavía no hay registros.</div>
+  </div>
+  <div class="notice">Los porcentajes y minutos deben proceder de Ajustes → Batería. iOS no permite a esta aplicación leerlos directamente.</div>
+</section>
+
+<section class="page" id="reports">
+  <h2>📊 Informes y recomendaciones</h2>
+  <div class="panel">
+    <h3>Aplicaciones que conviene revisar</h3>
+    <div id="recommendations" class="result">Añade aplicaciones para obtener recomendaciones.</div>
+  </div>
+  <div class="panel">
+    <h3>Accesos del iPhone</h3>
+    <div class="item"><div>📱 Almacenamiento del iPhone<small>Consultar espacio ocupado</small></div><button class="secondary" onclick="copyText('Ajustes → General → Almacenamiento del iPhone')">Ver ruta</button></div>
+    <div class="item"><div>⏱️ Tiempo de uso<small>Consultar actividad semanal</small></div><button class="secondary" onclick="copyText('Ajustes → Tiempo de uso → Ver toda la actividad')">Ver ruta</button></div>
+    <div class="item"><div>🔋 Batería<small>Consultar actividad en segundo plano</small></div><button class="secondary" onclick="copyText('Ajustes → Batería')">Ver ruta</button></div>
+    <div class="item"><div>🖼️ Duplicados<small>Revisar biblioteca de Fotos</small></div><button class="secondary" onclick="copyText('Fotos → Colecciones → Duplicados')">Ver ruta</button></div>
+  </div>
+  <div class="panel">
+    <h3>Exportar mi informe</h3>
+    <p>Guarda tus registros y recomendaciones en un archivo de texto.</p>
+    <button onclick="exportReport()">Exportar informe</button>
+  </div>
+  <div class="panel">
+    <h3>Privacidad y datos</h3>
+    <p>Los registros se guardan en el almacenamiento local de este navegador.</p>
+    <button class="danger" onclick="clearData()">Borrar todos mis registros</button>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Inicio</button>
+  <button data-page="clean" onclick="showPage('clean')"><span>🧹</span>Limpieza</button>
+  <button data-page="apps" onclick="showPage('apps')"><span>📱</span>Apps</button>
+  <button data-page="battery" onclick="showPage('battery')"><span>🔋</span>Batería</button>
+  <button data-page="reports" onclick="showPage('reports')"><span>📊</span>Informes</button>
+</nav>
+
+<footer>iClean · Herramienta personal de organización · Versión 1.0</footer>
+
+<script>
+const KEY = "iclean-local-v1";
+let data = {apps:[], battery:[], files:0, duplicates:0, space:0};
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem(KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      data={...data,...parsed};
+    }
+  }catch(e){console.warn("No se pudieron cargar los datos",e)}
+  render();
+}
+function saveData(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(data));
+    return true;
+  }catch(e){
+    alert("No hay espacio disponible para guardar los datos.");
+    return false;
+  }
+}
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  window.scrollTo(0,0);
+}
+function formatSize(bytes){
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+  if(bytes<1073741824)return (bytes/1048576).toFixed(2)+" MB";
+  return (bytes/1073741824).toFixed(2)+" GB";
+}
+async function analyzeFiles(){
+  const files=[...document.getElementById("fileInput").files];
+  if(!files.length){alert("Selecciona primero algunos archivos.");return}
+  if(!crypto.subtle){alert("Este navegador no permite realizar el análisis seguro.");return}
+  const btn=document.getElementById("analyzeButton");
+  const output=document.getElementById("fileResults");
+  const progress=document.getElementById("progress");
+  btn.disabled=true;
+  const groups=new Map();
+  let total=0;
+  try{
+    for(let i=0;i<files.length;i++){
+      const file=files[i];
+      const buffer=await file.arrayBuffer();
+      const hash=await crypto.subtle.digest("SHA-256",buffer);
+      const signature=[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");
+      if(!groups.has(signature))groups.set(signature,[]);
+      groups.get(signature).push(file);
+      total+=file.size;
+      progress.style.width=((i+1)/files.length*100)+"%";
+    }
+    const duplicates=[...groups.values()].filter(g=>g.length>1);
+    const duplicateFiles=duplicates.reduce((n,g)=>n+g.length-1,0);
+    const recoverable=duplicates.reduce((n,g)=>n+g.slice(1).reduce((s,f)=>s+f.size,0),0);
+    data.files=files.length;
+    data.duplicates=duplicateFiles;
+    data.space=recoverable;
+    saveData();
+    output.textContent=
+      "Archivos examinados: "+files.length+
+      "\nEspacio total seleccionado: "+formatSize(total)+
+      "\nGrupos duplicados: "+duplicates.length+
+      "\nCopias adicionales: "+duplicateFiles+
+      "\nEspacio potencialmente recuperable: "+formatSize(recoverable)+
+      "\n\nArchivos repetidos:\n"+
+      (duplicates.length?duplicates.map(g=>g.map(f=>"• "+f.name+" ("+formatSize(f.size)+")").join("\n")).join("\n\n"):"No se han encontrado duplicados exactos.")+
+      "\n\nNo se ha eliminado ningún archivo.";
+  }catch(e){
+    output.textContent="No se ha podido completar el análisis: "+e.message;
+  }finally{btn.disabled=false}
+}
+function addApp(){
+  const name=document.getElementById("appName").value.trim();
+  const hours=Number(document.getElementById("appHours").value);
+  const size=Number(document.getElementById("appSize").value)||0;
+  if(!name||!Number.isFinite(hours)||hours<0||hours>168){alert("Comprueba el nombre y las horas.");return}
+  data.apps.push({name,hours,size});
+  if(!saveData())return;
+  document.getElementById("appName").value="";
+  document.getElementById("appHours").value="";
+  document.getElementById("appSize").value="";
+  render();
+}
+function addBattery(){
+  const name=document.getElementById("batteryApp").value.trim();
+  const percent=Number(document.getElementById("batteryPercent").value);
+  const background=Number(document.getElementById("backgroundTime").value);
+  if(!name||!Number.isFinite(percent)||percent<0||percent>100||!Number.isFinite(background)||background<0){
+    alert("Comprueba los datos del registro.");return;
+  }
+  data.battery.push({name,percent,background,date:new Date().toLocaleDateString("es-ES")});
+  if(!saveData())return;
+  document.getElementById("batteryApp").value="";
+  document.getElementById("batteryPercent").value="";
+  document.getElementById("backgroundTime").value="";
+  render();
+}
+function render(){
+  document.getElementById("fileCount").textContent=data.files;
+  document.getElementById("duplicateCount").textContent=data.duplicates;
+  document.getElementById("appCount").textContent=data.apps.length;
+  document.getElementById("spaceCount").textContent=formatSize(data.space);
+  document.getElementById("diagnosticStatus").textContent=data.files?
+    "Se han analizado "+data.files+" archivos y se han detectado "+data.duplicates+" copias adicionales.":
+    "Todavía no has realizado ningún análisis.";
+  document.getElementById("appList").innerHTML=data.apps.length?
+    data.apps.map((a,i)=>'<div class="item"><div><strong>'+escapeHTML(a.name)+'</strong><small>'+a.hours+' h/semana · '+(a.size?formatSize(a.size*1048576):"Tamaño no indicado")+'</small></div><button class="danger" onclick="removeApp('+i+')">Quitar</button></div>').join(""):
+    "Todavía no has añadido aplicaciones.";
+  document.getElementById("batteryList").innerHTML=data.battery.length?
+    data.battery.map(b=>'<div class="item"><div><strong>'+escapeHTML(b.name)+'</strong><small>'+b.percent+'% batería · '+b.background+' min segundo plano · '+b.date+'</small></div></div>').join(""):
+    "Todavía no hay registros.";
+  const recommendations=data.apps.map(a=>{
+    if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
+    if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
+    return "✓ "+escapeHTML(a.name)+": uso habitual de "+a.hours+" horas semanales.";
+  });
+  const batteryWarnings=data.battery.filter(b=>b.background>=120||b.percent>=25).map(b=>
+    "🔋 "+escapeHTML(b.name)+": revisa su actividad y consumo en segundo plano."
+  );
+  document.getElementById("recommendations").innerHTML=
+    (recommendations.length?recommendations.join("<br>"):"Añade aplicaciones para obtener recomendaciones.")+
+    (batteryWarnings.length?"<br><br>"+batteryWarnings.join("<br>"):"");
+}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function removeApp(i){
+  if(confirm("¿Eliminar este registro?")){
+    data.apps.splice(i,1);saveData();render();
+  }
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>alert("Ruta copiada: "+text)).catch(()=>alert(text));
+  }else alert(text);
+}
+function exportReport(){
+  const report=[
+    "INFORME ICLEAN",
+    "Fecha: "+new Date().toLocaleString("es-ES"),
+    "",
+    "ARCHIVOS: "+data.files,
+    "COPIAS ADICIONALES: "+data.duplicates,
+    "ESPACIO POTENCIALMENTE RECUPERABLE: "+formatSize(data.space),
+    "",
+    "APLICACIONES:",
+    ...data.apps.map(a=>a.name+" - "+a.hours+" h/semana - "+a.size+" MB"),
+    "",
+    "BATERÍA:",
+    ...data.battery.map(b=>b.name+" - "+b.percent+"% - "+b.background+" minutos en segundo plano")
+  ].join("\n");
+  const blob=new Blob([report],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="informe-iclean.txt";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function clearData(){
+  if(confirm("¿Seguro que quieres borrar todos los registros guardados?")){
+    localStorage.removeItem(KEY);
+    data={apps:[],battery:[],files:0,duplicates:0,space:0};
+    render();
+  }
+}
+loadData();
+</script>
+</body>
+</html>
