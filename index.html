@@ -577,6 +577,48 @@ function renderBattery(){
   `).join(""):"Todavía no hay registros.";
 }
 
+function renderGeneralReport(){
+  const appCount=data.apps.length;
+
+  const appHours=data.apps.reduce(
+    (sum,a)=>sum+Number(a.hours||0),0
+  );
+
+  const batteryCount=data.battery.length;
+
+  const batteryAverage=batteryCount?
+    data.battery.reduce(
+      (sum,b)=>sum+Number(b.percent||0),0
+    )/batteryCount:0;
+
+  const background=data.battery.reduce(
+    (sum,b)=>sum+Number(b.background||0),0
+  );
+
+  const lowApps=data.apps.filter(
+    a=>Number(a.hours)<1
+  ).length;
+
+  const highBattery=data.battery.filter(
+    b=>Number(b.percent)>=25
+  ).length;
+
+  const highBackground=data.battery.filter(
+    b=>Number(b.background)>=120
+  ).length;
+
+  const alerts=lowApps+highBattery+highBackground;
+
+  document.getElementById("reportAppCount").textContent=appCount;
+  document.getElementById("reportAppHours").textContent=appHours.toFixed(1)+" h";
+  document.getElementById("reportBatteryAverage").textContent=batteryAverage.toFixed(1)+" %";
+  document.getElementById("reportBackground").textContent=background+" min";
+  document.getElementById("reportAlerts").textContent=alerts;
+  document.getElementById("reportSpace").textContent=
+    data.space?formatSize(data.space):"0 MB";
+}
+
+
 function removeBattery(i){
   if(confirm("¿Eliminar este registro de batería?")){
     data.battery.splice(i,1);
@@ -594,6 +636,7 @@ function render(){
     "Todavía no has realizado ningún análisis.";
   renderApps();
     renderBattery();
+      renderGeneralReport();
   const recommendations=data.apps.map(a=>{
     if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
     if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
