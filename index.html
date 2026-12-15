@@ -292,6 +292,7 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
 <script>
 const KEY = "iclean-local-v1";
 let data = {apps:[], battery:[], files:0, duplicates:0, space:0};
+let editingAppIndex = -1;
 
 function loadData(){
   try{
@@ -367,15 +368,52 @@ async function analyzeFiles(){
 }
 function addApp(){
   const name=document.getElementById("appName").value.trim();
-  const hours=Number(document.getElementById("appHours").value);
-  const size=Number(document.getElementById("appSize").value)||0;
-  if(!name||!Number.isFinite(hours)||hours<0||hours>168){alert("Comprueba el nombre y las horas.");return}
-  data.apps.push({name,hours,size});
+  const hoursValue=document.getElementById("appHours").value;
+  const sizeValue=document.getElementById("appSize").value;
+  const hours=Number(hoursValue);
+  const size=sizeValue===""?0:Number(sizeValue);
+
+  if(!name||hoursValue===""||!Number.isFinite(hours)||hours<0||hours>168||
+     !Number.isFinite(size)||size<0){
+    alert("Comprueba el nombre, las horas y el espacio ocupado.");
+    return;
+  }
+
+  if(editingAppIndex>=0){
+    data.apps[editingAppIndex]={name,hours,size};
+  }else{
+    data.apps.push({name,hours,size});
+  }
+
   if(!saveData())return;
+
+  cancelEditApp();
+  render();
+}
+
+function editApp(i){
+  const app=data.apps[i];
+  if(!app)return;
+
+  editingAppIndex=i;
+  document.getElementById("appName").value=app.name;
+  document.getElementById("appHours").value=app.hours;
+  document.getElementById("appSize").value=app.size||"";
+  document.getElementById("appFormTitle").textContent="Editar aplicación";
+  document.getElementById("appSubmitButton").textContent="Guardar cambios";
+  document.getElementById("cancelAppEdit").hidden=false;
+
+  document.getElementById("appName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelEditApp(){
+  editingAppIndex=-1;
   document.getElementById("appName").value="";
   document.getElementById("appHours").value="";
   document.getElementById("appSize").value="";
-  render();
+  document.getElementById("appFormTitle").textContent="Registro de aplicaciones";
+  document.getElementById("appSubmitButton").textContent="Añadir aplicación";
+  document.getElementById("cancelAppEdit").hidden=true;
 }
 function addBattery(){
   const name=document.getElementById("batteryApp").value.trim();
@@ -399,9 +437,7 @@ function render(){
   document.getElementById("diagnosticStatus").textContent=data.files?
     "Se han analizado "+data.files+" archivos y se han detectado "+data.duplicates+" copias adicionales.":
     "Todavía no has realizado ningún análisis.";
-  document.getElementById("appList").innerHTML=data.apps.length?
-    data.apps.map((a,i)=>'<div class="item"><div><strong>'+escapeHTML(a.name)+'</strong><small>'+a.hours+' h/semana · '+(a.size?formatSize(a.size*1048576):"Tamaño no indicado")+'</small></div><button class="danger" onclick="removeApp('+i+')">Quitar</button></div>').join(""):
-    "Todavía no has añadido aplicaciones.";
+  renderApps();
   document.getElementById("batteryList").innerHTML=data.battery.length?
     data.battery.map(b=>'<div class="item"><div><strong>'+escapeHTML(b.name)+'</strong><small>'+b.percent+'% batería · '+b.background+' min segundo plano · '+b.date+'</small></div></div>').join(""):
     "Todavía no hay registros.";
@@ -416,6 +452,43 @@ function render(){
   document.getElementById("recommendations").innerHTML=
     (recommendations.length?recommendations.join("<br>"):"Añade aplicaciones para obtener recomendaciones.")+
     (batteryWarnings.length?"<br><br>"+batteryWarnings.join("<br>"):"");
+}
+function renderApps(){
+  const list=document.getElementById("appList");
+  const sort=document.getElementById("appSort").value;
+
+  const totalHours=data.apps.reduce((sum,a)=>sum+Number(a.hours||0),0);
+  const totalSize=data.apps.reduce((sum,a)=>sum+Number(a.size||0),0);
+  const lowUsage=data.apps.filter(a=>Number(a.hours)<1).length;
+
+  document.getElementById("appTotalCount").textContent=data.apps.length;
+  document.getElementById("appTotalHours").textContent=totalHours.toFixed(1)+" h";
+  document.getElementById("appTotalSize").textContent=totalSize.toLocaleString("es-ES")+" MB";
+  document.getElementById("appLowUsage").textContent=lowUsage;
+
+  const apps=data.apps.map((app,index)=>({...app,index}));
+
+  apps.sort((a,b)=>{
+    if(sort==="hoursDesc")return b.hours-a.hours;
+    if(sort==="hoursAsc")return a.hours-b.hours;
+    if(sort==="sizeDesc")return b.size-a.size;
+    if(sort==="sizeAsc")return a.size-b.size;
+    return a.name.localeCompare(b.name,"es");
+  });
+
+  list.innerHTML=apps.length?apps.map(a=>`
+    <div class="item">
+      <div>
+        <strong>${escapeHTML(a.name)}</strong>
+        <small>${a.hours} h/semana · ${a.size?formatSize(a.size*1048576):"Tamaño no indicado"}</small>
+        <small class="${a.hours<1?"warn":"good"}">${a.hours<1?"⚠️ Poco utilizada":"✓ Uso registrado"}</small>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="editApp(${a.index})">Editar</button>
+        <button class="danger" onclick="removeApp(${a.index})">Eliminar</button>
+      </div>
+    </div>
+  `).join(""):"Todavía no has añadido aplicaciones.";
 }
 function escapeHTML(s){
   return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
