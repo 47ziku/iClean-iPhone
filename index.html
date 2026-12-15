@@ -486,11 +486,15 @@ function renderBattery(){
     (sum,b)=>sum+Number(b.background||0),0
   );
   const high=data.battery.filter(b=>Number(b.percent)>=25).length;
+  const backgroundHigh=data.battery.filter(
+  b=>Number(b.background)>=120
+).length;
 
   document.getElementById("batteryTotalCount").textContent=total;
   document.getElementById("batteryAverage").textContent=average.toFixed(1)+" %";
   document.getElementById("batteryTotalBackground").textContent=background+" min";
   document.getElementById("batteryHighCount").textContent=high;
+  document.getElementById("batteryBackgroundHigh").textContent=backgroundHigh;
 
   const records=data.battery.map((record,index)=>({...record,index}));
 
@@ -503,13 +507,39 @@ function renderBattery(){
     return b.index-a.index;
   });
 
-  list.innerHTML=records.length?records.map(b=>`
+    const comparisons=records.map(b=>{
+    const previous=data.battery
+      .map((record,index)=>({...record,index}))
+      .filter(record=>
+        record.index!==b.index &&
+        record.name.toLowerCase()===b.name.toLowerCase() &&
+        record.date!==b.date
+      )
+      .sort((a,b)=>b.index-a.index)[0];
+
+    if(!previous)return {...b,comparison:"Primer registro de esta aplicación."};
+
+    const percentDiff=Number(b.percent)-Number(previous.percent);
+    const backgroundDiff=Number(b.background)-Number(previous.background);
+
+    const trend=value=>value>0?"↑ "+value:value<0?"↓ "+Math.abs(value):"sin cambios";
+
+    return {
+      ...b,
+      comparison:"Respecto al registro anterior: batería "+trend(percentDiff)+" puntos · actividad "+trend(backgroundDiff)+" min."
+    };
+  });
+  list.innerHTML=comparisons.length?comparisons.map(b=>`
     <div class="item">
       <div>
         <strong>${escapeHTML(b.name)}</strong>
         <small>${b.percent}% batería · ${b.background} min segundo plano · ${escapeHTML(b.date)}</small>
         <small class="${b.percent>=25?"warn":"good"}">
           ${b.percent>=25?"⚠️ Consumo elevado":"✓ Consumo registrado"}
+        </small>
+        <small>${escapeHTML(b.comparison)}</small>
+        <small class="${b.background>=120?"warn":"good"}">
+           ${b.background>=120?"⚠️ Actividad elevada en segundo plano":"✓ Actividad en segundo plano normal"}
         </small>
       </div>
       <button class="danger" onclick="removeBattery(${b.index})">Eliminar</button>
