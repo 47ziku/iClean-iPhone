@@ -618,6 +618,43 @@ function renderGeneralReport(){
     data.space?formatSize(data.space):"0 MB";
 }
 
+function renderReportAlerts(){
+  const alerts=[];
+
+  data.apps.forEach(app=>{
+    if(Number(app.hours)<1){
+      alerts.push(
+        "⚠️ "+escapeHTML(app.name)+
+        ": uso semanal inferior a 1 hora."
+      );
+    }
+  });
+
+  data.battery.forEach(record=>{
+    if(Number(record.percent)>=25){
+      alerts.push(
+        "🔋 "+escapeHTML(record.name)+
+        ": consumo elevado ("+record.percent+"%)."
+      );
+    }
+
+    if(Number(record.background)>=120){
+      alerts.push(
+        "⏱️ "+escapeHTML(record.name)+
+        ": actividad elevada en segundo plano ("+
+        record.background+" min)."
+      );
+    }
+  });
+
+  const container=document.getElementById("reportAlertDetails");
+
+  if(!container)return;
+
+  container.innerHTML=alerts.length
+    ?alerts.map(alert=>"<div>"+alert+"</div>").join("")
+    :"✅ No se han detectado alertas.";
+}
 
 function removeBattery(i){
   if(confirm("¿Eliminar este registro de batería?")){
