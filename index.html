@@ -232,24 +232,65 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
 </section>
 
 
+
 <section class="page" id="battery">
   <h2>🔋 Batería y actividad</h2>
+
   <div class="panel">
     <h3>Diagnóstico de batería</h3>
-    <p>Podemos registrar los datos que muestra el apartado Batería de iOS.</p>
+    <p>Registra los datos que muestra el apartado Batería de iOS.</p>
+
     <label>Aplicación</label>
     <input id="batteryApp" placeholder="Nombre de la aplicación">
+
     <label>Consumo de batería (%) mostrado por iOS</label>
     <input id="batteryPercent" type="number" min="0" max="100" placeholder="Ej. 25">
+
     <label>Actividad en segundo plano (minutos)</label>
     <input id="backgroundTime" type="number" min="0" placeholder="Ej. 60">
+
     <button onclick="addBattery()">Guardar registro</button>
   </div>
+
+  <div class="panel">
+    <h3>📊 Estadísticas de batería</h3>
+    <div class="grid">
+      <div class="stat">
+        <small>Registros guardados</small>
+        <div class="number" id="batteryTotalCount">0</div>
+      </div>
+      <div class="stat">
+        <small>Consumo medio</small>
+        <div class="number" id="batteryAverage">0 %</div>
+      </div>
+      <div class="stat">
+        <small>Actividad total</small>
+        <div class="number" id="batteryTotalBackground">0 min</div>
+      </div>
+      <div class="stat">
+        <small>Consumo elevado</small>
+        <div class="number" id="batteryHighCount">0</div>
+      </div>
+    </div>
+  </div>
+
   <div class="panel">
     <h3>Registros de consumo</h3>
+    <label>Ordenar registros</label>
+    <select id="batterySort" onchange="renderBattery()">
+      <option value="percentDesc">Mayor consumo de batería</option>
+      <option value="percentAsc">Menor consumo de batería</option>
+      <option value="backgroundDesc">Más actividad en segundo plano</option>
+      <option value="backgroundAsc">Menos actividad en segundo plano</option>
+      <option value="name">Nombre (A-Z)</option>
+      <option value="date">Más recientes primero</option>
+    </select>
     <div id="batteryList" class="result">Todavía no hay registros.</div>
   </div>
-  <div class="notice">Los porcentajes y minutos deben proceder de Ajustes → Batería. iOS no permite a esta aplicación leerlos directamente.</div>
+
+  <div class="notice">
+    Los porcentajes y minutos deben proceder de Ajustes → Batería. iOS no permite a esta aplicación leerlos directamente.
+  </div>
 </section>
 
 <section class="page" id="reports">
