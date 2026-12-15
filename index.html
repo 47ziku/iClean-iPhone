@@ -164,30 +164,73 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
   </div>
 </section>
 
+
 <section class="page" id="apps">
   <h2>📱 Aplicaciones</h2>
+
   <div class="panel">
-    <h3>Registro de aplicaciones</h3>
+    <h3 id="appFormTitle">Registro de aplicaciones</h3>
     <p>Registra las aplicaciones y los tiempos de uso que muestra Ajustes → Tiempo de uso.</p>
+
     <label>Nombre de la aplicación</label>
     <input id="appName" placeholder="Ej. Instagram">
+
     <label>Horas de uso semanal</label>
     <input id="appHours" type="number" min="0" max="168" step="0.5" placeholder="Ej. 8">
+
     <label>Espacio ocupado (MB, opcional)</label>
-    <input id="appSize" type="number" min="0" placeholder="Ej. 1200">
-    <button onclick="addApp()">Añadir aplicación</button>
+    <input id="appSize" type="number" min="0" step="1" placeholder="Ej. 1200">
+
+    <button id="appSubmitButton" onclick="addApp()">Añadir aplicación</button>
+    <button id="cancelAppEdit" class="secondary" onclick="cancelEditApp()" hidden>Cancelar edición</button>
   </div>
+
+  <div class="panel">
+    <h3>📊 Estadísticas de aplicaciones</h3>
+    <div class="grid">
+      <div class="stat">
+        <small>Aplicaciones registradas</small>
+        <div class="number" id="appTotalCount">0</div>
+      </div>
+      <div class="stat">
+        <small>Uso semanal total</small>
+        <div class="number" id="appTotalHours">0 h</div>
+      </div>
+      <div class="stat">
+        <small>Almacenamiento registrado</small>
+        <div class="number" id="appTotalSize">0 MB</div>
+      </div>
+      <div class="stat">
+        <small>Poco utilizadas</small>
+        <div class="number" id="appLowUsage">0</div>
+      </div>
+    </div>
+  </div>
+
   <div class="panel">
     <h3>Mis aplicaciones registradas</h3>
+    <label>Ordenar aplicaciones</label>
+    <select id="appSort" onchange="renderApps()">
+      <option value="name">Nombre (A-Z)</option>
+      <option value="hoursDesc">Mayor uso semanal</option>
+      <option value="hoursAsc">Menor uso semanal</option>
+      <option value="sizeDesc">Mayor almacenamiento</option>
+      <option value="sizeAsc">Menor almacenamiento</option>
+    </select>
     <div id="appList" class="result">Todavía no has añadido aplicaciones.</div>
   </div>
-  <div class="notice">iOS no permite a una web consultar automáticamente todas las aplicaciones instaladas ni su tiempo de uso. Introduce los datos que aparecen en los ajustes.</div>
+
+  <div class="notice">
+    iOS no permite a una web consultar automáticamente todas las aplicaciones instaladas ni su tiempo de uso. Introduce los datos que aparecen en los ajustes.
+  </div>
+
   <div class="panel">
     <h3>Acceso a Tiempo de uso</h3>
     <p>Consulta qué aplicaciones utilizas y durante cuánto tiempo.</p>
     <button class="secondary" onclick="showPage('reports')">Cómo consultar mis estadísticas</button>
   </div>
 </section>
+
 
 <section class="page" id="battery">
   <h2>🔋 Batería y actividad</h2>
