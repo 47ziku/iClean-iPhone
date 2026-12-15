@@ -511,11 +511,10 @@ function renderBattery(){
     const previous=data.battery
       .map((record,index)=>({...record,index}))
       .filter(record=>
-        record.index!==b.index &&
-        record.name.toLowerCase()===b.name.toLowerCase() &&
-        record.date!==b.date
-      )
-      .sort((a,b)=>b.index-a.index)[0];
+  record.index<b.index &&
+  record.name.toLowerCase()===b.name.toLowerCase()
+)
+.sort((a,b)=>b.index-a.index)[0];
 
     if(!previous)return {...b,comparison:"Primer registro de esta aplicación."};
 
