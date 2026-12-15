@@ -470,6 +470,56 @@ function addBattery(){
   document.getElementById("backgroundTime").value="";
   render();
 }
+
+function renderBattery(){
+  const list=document.getElementById("batteryList");
+  const sort=document.getElementById("batterySort").value;
+
+  const total=data.battery.length;
+  const average=total?
+    data.battery.reduce((sum,b)=>sum+Number(b.percent||0),0)/total:0;
+  const background=data.battery.reduce(
+    (sum,b)=>sum+Number(b.background||0),0
+  );
+  const high=data.battery.filter(b=>Number(b.percent)>=25).length;
+
+  document.getElementById("batteryTotalCount").textContent=total;
+  document.getElementById("batteryAverage").textContent=average.toFixed(1)+" %";
+  document.getElementById("batteryTotalBackground").textContent=background+" min";
+  document.getElementById("batteryHighCount").textContent=high;
+
+  const records=data.battery.map((record,index)=>({...record,index}));
+
+  records.sort((a,b)=>{
+    if(sort==="percentDesc")return b.percent-a.percent;
+    if(sort==="percentAsc")return a.percent-b.percent;
+    if(sort==="backgroundDesc")return b.background-a.background;
+    if(sort==="backgroundAsc")return a.background-b.background;
+    if(sort==="name")return a.name.localeCompare(b.name,"es");
+    return b.index-a.index;
+  });
+
+  list.innerHTML=records.length?records.map(b=>`
+    <div class="item">
+      <div>
+        <strong>${escapeHTML(b.name)}</strong>
+        <small>${b.percent}% batería · ${b.background} min segundo plano · ${escapeHTML(b.date)}</small>
+        <small class="${b.percent>=25?"warn":"good"}">
+          ${b.percent>=25?"⚠️ Consumo elevado":"✓ Consumo registrado"}
+        </small>
+      </div>
+      <button class="danger" onclick="removeBattery(${b.index})">Eliminar</button>
+    </div>
+  `).join(""):"Todavía no hay registros.";
+}
+
+function removeBattery(i){
+  if(confirm("¿Eliminar este registro de batería?")){
+    data.battery.splice(i,1);
+    if(saveData())render();
+  }
+}
+
 function render(){
   document.getElementById("fileCount").textContent=data.files;
   document.getElementById("duplicateCount").textContent=data.duplicates;
@@ -479,9 +529,7 @@ function render(){
     "Se han analizado "+data.files+" archivos y se han detectado "+data.duplicates+" copias adicionales.":
     "Todavía no has realizado ningún análisis.";
   renderApps();
-  document.getElementById("batteryList").innerHTML=data.battery.length?
-    data.battery.map(b=>'<div class="item"><div><strong>'+escapeHTML(b.name)+'</strong><small>'+b.percent+'% batería · '+b.background+' min segundo plano · '+b.date+'</small></div></div>').join(""):
-    "Todavía no hay registros.";
+    renderBattery();
   const recommendations=data.apps.map(a=>{
     if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
     if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
