@@ -759,9 +759,10 @@ function render(){
     "Se han analizado "+data.files+" archivos y se han detectado "+data.duplicates+" copias adicionales.":
     "Todavía no has realizado ningún análisis.";
   renderApps();
-    renderBattery();
-      renderGeneralReport();
-      renderReportAlerts();
+renderBattery();
+renderGeneralReport();
+renderCleanScore();
+renderReportAlerts();
   const recommendations=data.apps.map(a=>{
     if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
     if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
