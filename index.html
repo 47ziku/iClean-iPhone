@@ -1112,6 +1112,11 @@ function removeBattery(i){
 
 function render(){
   document.getElementById("fileCount").textContent=data.files;
+  
+  const cleanedSpaceMB=Number(data.cleanedSpace)||0;
+  document.getElementById("cleanedSpaceDisplay").textContent=
+    formatSize(cleanedSpaceMB*1048576);
+
   document.getElementById("duplicateCount").textContent=data.duplicates;
   document.getElementById("appCount").textContent=data.apps.length;
   document.getElementById("spaceCount").textContent=formatSize(data.space);
@@ -1360,10 +1365,34 @@ function exportReport(){
 
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
+function registerCleanedSpace(){
+  const input=document.getElementById("cleanedSpaceInput");
+  const amount=Number(input.value);
+
+  if(input.value===""||!Number.isFinite(amount)||amount<=0){
+    alert("Introduce una cantidad válida de MB.");
+    return;
+  }
+
+  const previous=Number(data.cleanedSpace)||0;
+  data.cleanedSpace=previous+amount;
+
+  if(!saveData()){
+    data.cleanedSpace=previous;
+    return;
+  }
+
+  input.value="";
+  render();
+
+  alert("Espacio recuperado registrado correctamente.");
+}
+
 function clearData(){
   if(confirm("¿Seguro que quieres borrar todos los registros guardados?")){
     localStorage.removeItem(KEY);
-    data={apps:[],battery:[],files:0,duplicates:0,space:0};
+    data={apps:[],battery:[],files:0,duplicates:0,space:0,scoreHistory:[],cleanedSpace:0};
     render();
   }
 }
