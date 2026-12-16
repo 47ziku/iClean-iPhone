@@ -1,0 +1,22 @@
+
+name: iClean
+options:
+  bundleIdPrefix: com.iclean
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  iClean:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iclean.iphone
+        PRODUCT_NAME: iClean
+        INFOPLIST_KEY_CFBundleDisplayName: iClean
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "iClean necesita acceder a tus fotos para detectar duplicados y vídeos grandes."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "iClean necesita permiso para eliminar los elementos que selecciones."
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
