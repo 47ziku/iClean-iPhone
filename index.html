@@ -159,12 +159,43 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
     <div class="meter"><div id="progress"></div></div>
     <div id="fileResults" class="result">Esperando archivos seleccionados.</div>
   </div>
+  
   <div class="panel">
     <h3>⚠️ Antes de eliminar</h3>
     <p>Esta primera versión solamente identifica duplicados. No borra originales ni modifica tu biblioteca de Fotos.</p>
     <p>Podrás revisar los resultados y decidir qué hacer desde las aplicaciones nativas de Apple.</p>
   </div>
+
+  <div class="panel">
+    <h3>🧽 Limpiar datos temporales</h3>
+    <p>Consulta cómo recuperar espacio eliminando datos temporales de tu iPhone.</p>
+
+    <div class="item">
+      <div>
+        <strong>🌐 Caché de Safari</strong>
+        <small>Eliminar historial y datos de navegación.</small>
+      </div>
+      <button onclick="alert('Abre Ajustes → Apps → Safari → Borrar historial y datos de sitios web. Esta acción puede cerrar sesiones y eliminar el historial.')">
+        Cómo limpiar
+      </button>
+    </div>
+
+    <div class="item">
+      <div>
+        <strong>📱 Almacenamiento de aplicaciones</strong>
+        <small>Consultar qué aplicaciones ocupan más espacio.</small>
+      </div>
+      <button onclick="alert('Abre Ajustes → General → Almacenamiento del iPhone. Selecciona una aplicación para consultar su espacio y las opciones disponibles.')">
+        Revisar apps
+      </button>
+    </div>
+
+    <div class="notice">
+      iOS no permite que iClean borre directamente la caché de otras aplicaciones. Desinstalar una app conserva normalmente sus documentos y datos; eliminarla puede borrar también sus datos locales.
+    </div>
+  </div>
 </section>
+
 
 
 <section class="page" id="apps">
