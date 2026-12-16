@@ -689,9 +689,26 @@ function render(){
     if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
     return "✓ "+escapeHTML(a.name)+": uso habitual de "+a.hours+" horas semanales.";
   });
-  const batteryWarnings=data.battery.filter(b=>b.background>=120||b.percent>=25).map(b=>
-    "🔋 "+escapeHTML(b.name)+": revisa su actividad y consumo en segundo plano."
-  );
+    const batteryApps=[...new Set(
+    data.battery
+      .filter(b=>Number(b.background)>=120||Number(b.percent)>=25)
+      .map(b=>b.name.toLowerCase())
+  )];
+
+  const batteryWarnings=batteryApps.map(name=>{
+    const records=data.battery.filter(
+      b=>b.name.toLowerCase()===name
+    );
+
+    const highPercent=records.some(b=>Number(b.percent)>=25);
+    const highBackground=records.some(b=>Number(b.background)>=120);
+
+    const reasons=[];
+    if(highPercent)reasons.push("consumo elevado");
+    if(highBackground)reasons.push("actividad elevada en segundo plano");
+
+    return "🔋 "+escapeHTML(records[0].name)+": "+reasons.join(" y ")+".";
+  });
   document.getElementById("recommendations").innerHTML=
     (recommendations.length?recommendations.join("<br>"):"Añade aplicaciones para obtener recomendaciones.")+
     (batteryWarnings.length?"<br><br>"+batteryWarnings.join("<br>"):"");
