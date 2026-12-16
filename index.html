@@ -417,6 +417,7 @@ function loadData(){
     if(saved){
       const parsed=JSON.parse(saved);
       data={...data,...parsed};
+      cleanDuplicateScores();
             if(!Array.isArray(data.scoreHistory)){
         data.scoreHistory=[];
       }
@@ -773,7 +774,6 @@ function cleanDuplicateScores(){
   });
 
   data.scoreHistory=cleaned;
-  saveData();
 }
 
 function renderCleanHistory(){
