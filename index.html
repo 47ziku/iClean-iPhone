@@ -410,8 +410,53 @@ function loadData(){
   }catch(e){console.warn("No se pudieron cargar los datos",e)}
   render();
 }
+function getCleanScore(){
+  let score=100;
+
+  score-=data.apps.filter(a=>Number(a.hours)<1).length*5;
+  score-=data.battery.filter(b=>Number(b.percent)>=25).length*8;
+  score-=data.battery.filter(b=>Number(b.background)>=120).length*8;
+
+  return Math.max(0,Math.min(100,score));
+}
+
+function recordCleanScore(){
+  if(!Array.isArray(data.scoreHistory)){
+    data.scoreHistory=[];
+  }
+
+  const snapshot=JSON.stringify({
+    apps:data.apps.map(a=>({
+      name:a.name,
+      hours:Number(a.hours||0)
+    })),
+    battery:data.battery.map(b=>({
+      name:b.name,
+      percent:Number(b.percent||0),
+      background:Number(b.background||0)
+    }))
+  });
+
+  const last=data.scoreHistory[data.scoreHistory.length-1];
+
+  if(!last||last.snapshot!==snapshot){
+    const score=getCleanScore();
+
+    let status="Excelente organización";
+    if(score<80)status="Conviene revisar algunos aspectos";
+    if(score<50)status="Necesita atención";
+
+    data.scoreHistory.push({
+      date:new Date().toLocaleString("es-ES"),
+      score:score,
+      status:status,
+      snapshot:snapshot
+    });
+  }
+}
 function saveData(){
   try{
+    recordCleanScore();
     localStorage.setItem(KEY,JSON.stringify(data));
     return true;
   }catch(e){
