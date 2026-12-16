@@ -645,6 +645,66 @@ function renderGeneralReport(){
     data.space?formatSize(data.space):"0 MB";
 }
 
+function renderCleanScore(){
+  let score=100;
+  const details=[];
+
+  const lowApps=data.apps.filter(
+    a=>Number(a.hours)<1
+  );
+
+  const highBattery=data.battery.filter(
+    b=>Number(b.percent)>=25
+  );
+
+  const highBackground=data.battery.filter(
+    b=>Number(b.background)>=120
+  );
+
+  score-=lowApps.length*5;
+  score-=highBattery.length*8;
+  score-=highBackground.length*8;
+
+  score=Math.max(0,Math.min(100,score));
+
+  if(lowApps.length){
+    details.push("Aplicaciones poco utilizadas: "+lowApps.length);
+  }
+
+  if(highBattery.length){
+    details.push("Registros con consumo elevado: "+highBattery.length);
+  }
+
+  if(highBackground.length){
+    details.push("Registros con actividad elevada: "+highBackground.length);
+  }
+
+  let status="Excelente organización";
+  let color="var(--green)";
+
+  if(score<80){
+    status="Conviene revisar algunos aspectos";
+    color="var(--orange)";
+  }
+
+  if(score<50){
+    status="Necesita atención";
+    color="var(--red)";
+  }
+
+  document.getElementById("cleanScore").textContent=score+"/100";
+
+  const bar=document.getElementById("cleanScoreBar");
+  bar.style.width=score+"%";
+  bar.style.background=color;
+
+  document.getElementById("cleanScoreStatus").textContent=status;
+  document.getElementById("cleanScoreStatus").style.color=color;
+
+  document.getElementById("cleanScoreDetails").textContent=
+    details.length?details.join("\n"):"No se han detectado alertas.";
+}
+
 function renderReportAlerts(){
   const alerts=[];
 
