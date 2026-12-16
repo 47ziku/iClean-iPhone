@@ -894,6 +894,24 @@ function exportReport(){
   const highBackground=data.battery.filter(
     b=>Number(b.background)>=120
   );
+  
+    let cleanScore=100;
+
+  cleanScore-=lowApps.length*5;
+  cleanScore-=highBattery.length*8;
+  cleanScore-=highBackground.length*8;
+
+  cleanScore=Math.max(0,Math.min(100,cleanScore));
+
+  let cleanScoreStatus="Excelente organización";
+
+  if(cleanScore<80){
+    cleanScoreStatus="Conviene revisar algunos aspectos";
+  }
+
+  if(cleanScore<50){
+    cleanScoreStatus="Necesita atención";
+  }
 
   const batteryNames=[...new Set(
     data.battery
@@ -915,6 +933,10 @@ function exportReport(){
     "Consumo medio: "+batteryAverage.toFixed(1)+"%",
     "Actividad total en segundo plano: "+backgroundTotal+" minutos",
     "Alertas detectadas: "+(lowApps.length+highBattery.length+highBackground.length),
+    "",
+    "INDICE DE ORGANIZACION ICLEAN",
+    "Puntuacion: "+cleanScore+"/100",
+    "Valoracion: "+cleanScoreStatus,
     "",
     "2. ARCHIVOS Y LIMPIEZA",
     "Archivos analizados: "+data.files,
