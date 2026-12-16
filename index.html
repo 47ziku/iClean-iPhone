@@ -394,7 +394,7 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
 
 <script>
 const KEY = "iclean-local-v1";
-let data = {apps:[], battery:[], files:0, duplicates:0, space:0};
+let data = {apps:[], battery:[], files:0, duplicates:0, space:0, scoreHistory:[]};
 let editingAppIndex = -1;
 
 function loadData(){
@@ -403,6 +403,9 @@ function loadData(){
     if(saved){
       const parsed=JSON.parse(saved);
       data={...data,...parsed};
+            if(!Array.isArray(data.scoreHistory)){
+        data.scoreHistory=[];
+      }
     }
   }catch(e){console.warn("No se pudieron cargar los datos",e)}
   render();
