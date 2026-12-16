@@ -759,6 +759,23 @@ function renderCleanScore(){
     details.length?details.join("\n"):"No se han detectado alertas.";
 }
 
+function cleanDuplicateScores(){
+  if(!Array.isArray(data.scoreHistory))return;
+
+  const cleaned=[];
+
+  data.scoreHistory.forEach(item=>{
+    const last=cleaned[cleaned.length-1];
+
+    if(!last||Number(last.score)!==Number(item.score)){
+      cleaned.push(item);
+    }
+  });
+
+  data.scoreHistory=cleaned;
+  saveData();
+}
+
 function renderCleanHistory(){
   const history=Array.isArray(data.scoreHistory)?data.scoreHistory:[];
   const chart=document.getElementById("cleanHistoryChart");
