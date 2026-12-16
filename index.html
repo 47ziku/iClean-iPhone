@@ -276,6 +276,23 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
       iClean no puede explorar automáticamente todas las carpetas del iPhone. La revisión y eliminación se realizan desde la app Archivos.
     </div>
   </div>
+  
+  <div class="panel">
+    <h3>💾 Espacio recuperado</h3>
+    <p>Registra cuánto espacio has liberado realmente después de eliminar archivos, fotografías o aplicaciones.</p>
+
+    <div class="stat">
+      <small>Espacio liberado acumulado</small>
+      <div class="number" id="cleanedSpaceDisplay">0 MB</div>
+    </div>
+
+    <label for="cleanedSpaceInput">Espacio liberado (MB)</label>
+    <input id="cleanedSpaceInput" type="number" min="0" step="1" placeholder="Ej. 500">
+
+    <button onclick="registerCleanedSpace()">Guardar espacio recuperado</button>
+  </div>
+</section>
+
 </section>
 
 
