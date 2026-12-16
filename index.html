@@ -683,6 +683,7 @@ function render(){
   renderApps();
     renderBattery();
       renderGeneralReport();
+      renderReportAlerts();
   const recommendations=data.apps.map(a=>{
     if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
     if(a.hours<3)return "🔎 "+escapeHTML(a.name)+": uso reducido. Valora si merece la pena conservarla.";
