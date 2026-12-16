@@ -346,6 +346,20 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
       Todavía no hay una evaluación disponible.
     </div>
   </div>
+  
+  <div class="panel">
+  <h3>📈 Evolución de iClean</h3>
+  <p>Historial de puntuaciones y evolución de tu organización.</p>
+
+  <div id="cleanHistoryChart" class="result">
+    Todavía no hay datos suficientes para mostrar el gráfico.
+  </div>
+
+  <h3>Historial de puntuaciones</h3>
+  <div id="cleanHistoryList" class="result">
+    Todavía no hay puntuaciones registradas.
+  </div>
+</div>
     
     <h3>⚠️ Detalle de alertas</h3>
 
@@ -753,6 +767,47 @@ function renderCleanScore(){
     details.length?details.join("\n"):"No se han detectado alertas.";
 }
 
+function renderCleanHistory(){
+  const history=Array.isArray(data.scoreHistory)?data.scoreHistory:[];
+  const chart=document.getElementById("cleanHistoryChart");
+  const list=document.getElementById("cleanHistoryList");
+
+  if(!chart||!list)return;
+
+  if(history.length===0){
+    chart.textContent="Todavía no hay datos suficientes para mostrar el gráfico.";
+    list.textContent="Todavía no hay puntuaciones registradas.";
+    return;
+  }
+
+  const recent=history.slice(-12);
+
+  chart.innerHTML=
+    '<div style="display:flex;align-items:flex-end;gap:8px;height:160px;padding:10px 4px 0;">'+
+    recent.map((item)=>{
+      const score=Math.max(0,Math.min(100,Number(item.score)||0));
+      const date=escapeHTML(item.date||"");
+      return '<div style="flex:1;min-width:0;text-align:center;">'+
+        '<div style="font-size:11px;margin-bottom:4px;">'+score+'</div>'+
+        '<div style="height:120px;display:flex;align-items:flex-end;">'+
+          '<div title="'+score+'/100" style="width:100%;height:'+score+'%;min-height:2px;background:var(--green);border-radius:5px 5px 0 0;"></div>'+
+        '</div>'+
+        '<div style="font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;">'+date+'</div>'+
+      '</div>';
+    }).join("")+
+    '</div>'+
+    '<p style="text-align:center;">Puntuación sobre 100 · Últimos 12 registros</p>';
+
+  list.innerHTML=history.slice().reverse().map((item)=>{
+    return '<div style="padding:8px 0;border-bottom:1px solid var(--border);">'+
+      '<strong>'+Number(item.score)+'/100</strong> · '+
+      escapeHTML(item.status||"")+
+      '<div style="font-size:12px;opacity:.7;">'+
+      escapeHTML(item.date||"")+
+      '</div></div>';
+  }).join("");
+}
+
 function renderReportAlerts(){
   const alerts=[];
 
@@ -810,6 +865,7 @@ function render(){
 renderBattery();
 renderGeneralReport();
 renderCleanScore();
+renderCleanHistory();
 renderReportAlerts();
   const recommendations=data.apps.map(a=>{
     if(a.hours<1)return "⚠️ "+escapeHTML(a.name)+": menos de una hora de uso semanal. Revisa si la necesitas.";
