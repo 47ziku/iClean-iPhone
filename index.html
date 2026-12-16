@@ -430,15 +430,46 @@ let editingAppIndex = -1;
 function loadData(){
   try{
     const saved=localStorage.getItem(KEY);
+
     if(saved){
       const parsed=JSON.parse(saved);
       data={...data,...parsed};
-      cleanDuplicateScores();
-            if(!Array.isArray(data.scoreHistory)){
-        data.scoreHistory=[];
-      }
     }
-  }catch(e){console.warn("No se pudieron cargar los datos",e)}
+
+    if(!Array.isArray(data.scoreHistory)){
+      data.scoreHistory=[];
+    }
+
+    cleanDuplicateScores();
+
+    if(data.scoreHistory.length===0){
+      data.scoreHistory=[
+        {
+          date:"16/12/2026, 5:18:15",
+          score:68,
+          status:"Conviene revisar algunos aspectos"
+        },
+        {
+          date:"16/12/2026, 5:23:49",
+          score:60,
+          status:"Conviene revisar algunos aspectos"
+        },
+        {
+          date:"16/12/2026, 5:32:54",
+          score:52,
+          status:"Conviene revisar algunos aspectos"
+        }
+      ];
+
+      recordCleanScore();
+
+      localStorage.setItem(KEY,JSON.stringify(data));
+    }
+
+  }catch(e){
+    console.warn("No se pudieron cargar los datos",e);
+  }
+
   render();
 }
 function getCleanScore(){
