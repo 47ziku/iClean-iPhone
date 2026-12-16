@@ -350,6 +350,22 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
   <div class="panel">
   <h3>📈 Evolución de iClean</h3>
   <p>Historial de puntuaciones y evolución de tu organización.</p>
+  <div class="grid">
+  <div class="stat">
+    <small>Puntuación inicial</small>
+    <div class="number" id="historyInitial">--</div>
+  </div>
+
+  <div class="stat">
+    <small>Mejor puntuación</small>
+    <div class="number" id="historyBest">--</div>
+  </div>
+
+  <div class="stat">
+    <small>Balance total</small>
+    <div class="number" id="historyBalance">--</div>
+  </div>
+</div>
 
   <div id="cleanHistoryChart" class="result">
     Todavía no hay datos suficientes para mostrar el gráfico.
@@ -788,6 +804,30 @@ function renderCleanHistory(){
     list.textContent="Todavía no hay puntuaciones registradas.";
     return;
   }
+  
+    const initialScore=Number(history[0].score)||0;
+
+  const scores=history.map(item=>Number(item.score)||0);
+  const bestScore=Math.max(...scores);
+
+  const currentScore=Number(history[history.length-1].score)||0;
+  const balance=currentScore-initialScore;
+
+  document.getElementById("historyInitial").textContent=
+    initialScore+"/100";
+
+  document.getElementById("historyBest").textContent=
+    bestScore+"/100";
+
+  const balanceElement=document.getElementById("historyBalance");
+
+  balanceElement.textContent=
+    (balance>0?"+":"")+balance+" puntos";
+
+  balanceElement.style.color=
+    balance>0?"var(--green)":
+    balance<0?"var(--red)":
+    "var(--orange)";
 
   const recent=history.slice(-12);
 
