@@ -439,32 +439,24 @@ function recordCleanScore(){
     data.scoreHistory=[];
   }
 
-  const snapshot=JSON.stringify({
-    apps:data.apps.map(a=>({
-      name:a.name,
-      hours:Number(a.hours||0)
-    })),
-    battery:data.battery.map(b=>({
-      name:b.name,
-      percent:Number(b.percent||0),
-      background:Number(b.background||0)
-    }))
-  });
-
+  const score=getCleanScore();
   const last=data.scoreHistory[data.scoreHistory.length-1];
 
-  if(!last||last.snapshot!==snapshot){
-    const score=getCleanScore();
-
+  if(!last||Number(last.score)!==score){
     let status="Excelente organización";
-    if(score<80)status="Conviene revisar algunos aspectos";
-    if(score<50)status="Necesita atención";
+
+    if(score<80){
+      status="Conviene revisar algunos aspectos";
+    }
+
+    if(score<50){
+      status="Necesita atención";
+    }
 
     data.scoreHistory.push({
       date:new Date().toLocaleString("es-ES"),
       score:score,
-      status:status,
-      snapshot:snapshot
+      status:status
     });
   }
 }
@@ -784,24 +776,72 @@ function renderCleanHistory(){
 
   chart.innerHTML=
     '<div style="display:flex;align-items:flex-end;gap:8px;height:160px;padding:10px 4px 0;">'+
-    recent.map((item)=>{
+    recent.map((item,i)=>{
       const score=Math.max(0,Math.min(100,Number(item.score)||0));
+      const previousIndex=history.length-recent.length+i-1;
+      const previous=previousIndex>=0?Number(history[previousIndex].score):null;
+
+      let color="var(--green)";
+      let change="Inicial";
+
+      if(previous!==null){
+        const difference=score-previous;
+
+        if(difference>0){
+          color="var(--green)";
+          change="+"+difference+" puntos";
+        }else if(difference<0){
+          color="var(--red)";
+          change=difference+" puntos";
+        }else{
+          color="var(--orange)";
+          change="Sin cambios";
+        }
+      }
+
       const date=escapeHTML(item.date||"");
+
       return '<div style="flex:1;min-width:0;text-align:center;">'+
         '<div style="font-size:11px;margin-bottom:4px;">'+score+'</div>'+
         '<div style="height:120px;display:flex;align-items:flex-end;">'+
-          '<div title="'+score+'/100" style="width:100%;height:'+score+'%;min-height:2px;background:var(--green);border-radius:5px 5px 0 0;"></div>'+
+          '<div title="'+score+'/100 · '+change+'" style="width:100%;height:'+score+'%;min-height:2px;background:'+color+';border-radius:5px 5px 0 0;"></div>'+
         '</div>'+
         '<div style="font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;">'+date+'</div>'+
       '</div>';
     }).join("")+
     '</div>'+
-    '<p style="text-align:center;">Puntuación sobre 100 · Últimos 12 registros</p>';
+    '<p style="text-align:center;">Puntuación sobre 100 · Últimos 12 registros</p>'+
+    '<p style="font-size:12px;text-align:center;">'+
+      '<span style="color:var(--green);">● Mejora</span> · '+
+      '<span style="color:var(--orange);">● Sin cambios</span> · '+
+      '<span style="color:var(--red);">● Empeora</span>'+
+    '</p>';
 
-  list.innerHTML=history.slice().reverse().map((item)=>{
+  list.innerHTML=history.slice().reverse().map((item,i,items)=>{
+    const score=Number(item.score)||0;
+    const previous=items[i+1];
+    let change="Primer registro";
+    let color="var(--green)";
+
+    if(previous){
+      const difference=score-Number(previous.score);
+
+      if(difference>0){
+        change="+"+difference+" puntos respecto al anterior";
+        color="var(--green)";
+      }else if(difference<0){
+        change=difference+" puntos respecto al anterior";
+        color="var(--red)";
+      }else{
+        change="Sin cambios respecto al anterior";
+        color="var(--orange)";
+      }
+    }
+
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border);">'+
-      '<strong>'+Number(item.score)+'/100</strong> · '+
+      '<strong>'+score+'/100</strong> · '+
       escapeHTML(item.status||"")+
+      '<div style="font-size:12px;color:'+color+';">'+change+'</div>'+
       '<div style="font-size:12px;opacity:.7;">'+
       escapeHTML(item.date||"")+
       '</div></div>';
