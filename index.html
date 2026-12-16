@@ -784,6 +784,120 @@ function exportReport(){
   a.href=url;a.download="informe-iclean.txt";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function exportReport(){
+  const appHours=data.apps.reduce(
+    (sum,a)=>sum+Number(a.hours||0),0
+  );
+
+  const appSize=data.apps.reduce(
+    (sum,a)=>sum+Number(a.size||0),0
+  );
+
+  const batteryCount=data.battery.length;
+
+  const batteryAverage=batteryCount?
+    data.battery.reduce(
+      (sum,b)=>sum+Number(b.percent||0),0
+    )/batteryCount:0;
+
+  const backgroundTotal=data.battery.reduce(
+    (sum,b)=>sum+Number(b.background||0),0
+  );
+
+  const lowApps=data.apps.filter(
+    a=>Number(a.hours)<1
+  );
+
+  const highBattery=data.battery.filter(
+    b=>Number(b.percent)>=25
+  );
+
+  const highBackground=data.battery.filter(
+    b=>Number(b.background)>=120
+  );
+
+  const batteryNames=[...new Set(
+    data.battery
+      .filter(b=>Number(b.percent)>=25||Number(b.background)>=120)
+      .map(b=>b.name.toLowerCase())
+  )];
+
+  const report=[
+    "===================================",
+    "          INFORME ICLEAN",
+    "===================================",
+    "Fecha: "+new Date().toLocaleString("es-ES"),
+    "",
+    "1. RESUMEN GENERAL",
+    "Aplicaciones registradas: "+data.apps.length,
+    "Uso semanal total: "+appHours.toFixed(1)+" horas",
+    "Almacenamiento registrado en apps: "+appSize.toFixed(1)+" MB",
+    "Registros de bateria: "+batteryCount,
+    "Consumo medio: "+batteryAverage.toFixed(1)+"%",
+    "Actividad total en segundo plano: "+backgroundTotal+" minutos",
+    "Alertas detectadas: "+(lowApps.length+highBattery.length+highBackground.length),
+    "",
+    "2. ARCHIVOS Y LIMPIEZA",
+    "Archivos analizados: "+data.files,
+    "Copias adicionales encontradas: "+data.duplicates,
+    "Espacio potencialmente recuperable: "+formatSize(data.space),
+    "",
+    "3. APLICACIONES REGISTRADAS",
+    ...(data.apps.length?data.apps.map(a=>
+      a.name+" - "+a.hours+" h/semana - "+
+      (a.size||0)+" MB"
+    ):["No hay aplicaciones registradas."]),
+    "",
+    "4. APLICACIONES POCO UTILIZADAS",
+    ...(lowApps.length?lowApps.map(a=>
+      a.name+" - "+a.hours+" h/semana"
+    ):["No se han detectado aplicaciones con menos de 1 hora semanal."]),
+    "",
+    "5. ALERTAS DE BATERIA",
+    ...(highBattery.length?highBattery.map(b=>
+      b.name+" - Consumo elevado: "+b.percent+"%"
+    ):["No se ha detectado consumo elevado."]),
+    "",
+    "6. ACTIVIDAD EN SEGUNDO PLANO",
+    ...(highBackground.length?highBackground.map(b=>
+      b.name+" - Actividad elevada: "+b.background+" minutos"
+    ):["No se ha detectado actividad elevada."]),
+    "",
+    "7. RECOMENDACIONES",
+    ...(lowApps.length?lowApps.map(a=>
+      "Revisar el uso de "+a.name+"."
+    ):["No hay recomendaciones de uso de aplicaciones."]),
+    ...(batteryNames.length?batteryNames.map(name=>
+      "Revisar el consumo y la actividad de "+name+"."
+    ):["No hay recomendaciones de bateria."]),
+    "",
+    "8. HISTORIAL DE BATERIA",
+    ...(data.battery.length?data.battery.map(b=>
+      b.name+" - "+b.percent+"% - "+
+      b.background+" minutos en segundo plano - "+b.date
+    ):["No hay registros de bateria."]),
+    "",
+    "===================================",
+    "Informe generado por iClean.",
+    "Los datos proceden de registros introducidos por el usuario.",
+    "==================================="
+  ].join("\n");
+
+  const blob=new Blob(
+    ["\uFEFF",report],
+    {type:"text/plain;charset=utf-8"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="informe-iclean-completo.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
 function clearData(){
   if(confirm("¿Seguro que quieres borrar todos los registros guardados?")){
     localStorage.removeItem(KEY);
