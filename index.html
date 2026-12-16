@@ -119,15 +119,17 @@ footer{text-align:center;color:#66758b;font-size:10px;padding:15px}
 
 <section class="page active" id="home">
   <h2>Panel de control</h2>
-  <div class="hero">
-    <small>BIENVENIDO A ICLEAN</small>
-    <strong>Tu espacio, bajo control.</strong>
-    <p>Analiza, organiza y descubre qué puedes mejorar en tu iPhone.</p>
-    <div class="actions">
-      <button onclick="showPage('clean')">Analizar archivos</button>
-      <button class="secondary" onclick="showPage('apps')">Mis aplicaciones</button>
-    </div>
+  
+<div class="hero">
+  <small>LIBERACIÓN DE ESPACIO</small>
+  <strong>Recupera espacio en tu iPhone.</strong>
+  <p>Descubre qué archivos puedes eliminar, qué aplicaciones ocupan más y dónde se acumulan los datos temporales.</p>
+  <div class="actions">
+    <button onclick="showPage('clean')">🧹 Empezar limpieza</button>
+    <button class="secondary" onclick="showPage('clean')">🔍 Analizar archivos</button>
   </div>
+</div>
+
   <div class="grid">
     <div class="stat"><div class="icon">📁</div><small>Archivos analizados</small><div class="number" id="fileCount">0</div></div>
     <div class="stat"><div class="icon">🔎</div><small>Duplicados encontrados</small><div class="number" id="duplicateCount">0</div></div>
