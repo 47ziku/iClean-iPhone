@@ -16,6 +16,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.iclean.iphone
         PRODUCT_NAME: iClean
         INFOPLIST_KEY_CFBundleDisplayName: iClean
+        GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "iClean necesita acceder a tus fotos para detectar duplicados y vídeos grandes."
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "iClean necesita permiso para eliminar los elementos que selecciones."
         TARGETED_DEVICE_FAMILY: "1"
