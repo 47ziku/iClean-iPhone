@@ -1,0 +1,42 @@
+
+name: iClean iOS Build
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilar iClean para iPhone
+    runs-on: macos-14
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        run: xcodegen generate --spec ios/project.yml --project ios
+
+      - name: Compilar aplicación
+        run: |
+          xcodebuild \
+            -project ios/iClean.xcodeproj \
+            -scheme iClean \
+            -configuration Debug \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Guardar aplicación compilada
+        uses: actions/upload-artifact@v4
+        with:
+          name: iClean-iOS
+          path: ios/build/Build/Products/Debug-iphoneos/iClean.app
+          if-no-files-found: error
