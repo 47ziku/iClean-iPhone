@@ -34,9 +34,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      -       - name: Empaquetar aplicación
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            ios/build/Build/Products/Debug-iphoneos/iClean.app \
+            ios/iClean-iOS.zip
+
       - name: Guardar aplicación compilada
         uses: actions/upload-artifact@v4
         with:
           name: iClean-iOS
-          path: ios/build/Build/Products/Debug-iphoneos/iClean.app
+          path: ios/iClean-iOS.zip
           if-no-files-found: error
