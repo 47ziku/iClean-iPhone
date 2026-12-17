@@ -34,7 +34,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      -       - name: Empaquetar aplicación
+      - name: Empaquetar aplicación
         run: |
           ditto -c -k --sequesterRsrc --keepParent \
             ios/build/Build/Products/Debug-iphoneos/iClean.app \
